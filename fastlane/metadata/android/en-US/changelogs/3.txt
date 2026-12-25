@@ -1,0 +1,4 @@
+Fixed tab behavior after scanning:
+- Each tab now keeps its own scroll position, so Watch and Income no longer open at Picks' scrolled position or appear blank
+- The selected tab and income amount are kept when the screen rotates
+- Scan news headlines in parallel so results appear faster

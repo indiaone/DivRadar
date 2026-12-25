@@ -10,7 +10,7 @@ News RSS; verify everything with official sources before making decisions.
 ## Download
 
 - **GitHub Releases:** https://github.com/indiaone/DivRadar/releases/latest
-  — download `DivRadar-1.0.1.apk` and open it on an Android 8.0+ device.
+  — download `DivRadar-1.0.2.apk` and open it on an Android 8.0+ device.
 - **F-Droid:** submitted for review in merge request
   [!64162](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/64162).
   DivRadar is not yet available in the official F-Droid repository; F-Droid

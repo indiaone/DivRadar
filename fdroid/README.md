@@ -21,7 +21,7 @@ For future updates, use the existing branch/fork:
 3. Push the branch and open a merge request against `fdroid/fdroiddata`.
    Use the merge request template and mention that you are the upstream author.
 4. Wait for F-Droid review and CI. F-Droid builds and signs its own APK from the
-   `v1.0` source tag; the GitHub release APK is separate.
+   latest release tag; the GitHub release APK is separate.
 
 Alternatively, if you only want to request packaging, open an RFP issue at
 https://gitlab.com/fdroid/rfp/-/issues using the issue template and link

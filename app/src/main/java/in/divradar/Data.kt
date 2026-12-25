@@ -151,7 +151,7 @@ fun scan(c: Context): List<Pick> {
         .groupBy { it.optString("symbol") }
 
     val min = prefs(c).getInt("min", 10)
-    val found = rows.mapNotNull { (sym, list) ->
+    val base = rows.mapNotNull { (sym, list) ->
         val q = market[sym] ?: return@mapNotNull null
         val price = q.optDouble("lastTradedPrice", 0.0)
         var dps = 0.0; var next = ""; var special = false
@@ -167,9 +167,18 @@ fun scan(c: Context): List<Pick> {
         if (price <= 0 || dps * 100 / price <= min) null
         else Pick(sym, list.first().optString("comp", sym), price, dps, dps * 100 / price,
             q.optDouble("fiftyTwoWeekLow"), q.optDouble("fiftyTwoWeekHigh"), next, special)
-    }.sortedByDescending { it.yld }.take(30).map { p ->
-        runCatching { news(p.name) }.getOrNull()?.let { p.copy(score = it.first, news = it.second) }
-            ?: p.copy(news = listOf("• News unavailable"))
+    }.sortedByDescending { it.yld }.take(30)
+    val pool = java.util.concurrent.Executors.newFixedThreadPool(6)
+    val found = try {
+        val jobs = base.map { p ->
+            pool.submit<Pick> {
+                runCatching { news(p.name) }.getOrNull()?.let { p.copy(score = it.first, news = it.second) }
+                    ?: p.copy(news = listOf("• News unavailable"))
+            }
+        }
+        jobs.map { it.get() }
+    } finally {
+        pool.shutdownNow()
     }
     prefs(c).edit().putString("picks", JSONArray(found.map { it.json() }).toString())
         .putString("at", LocalDateTime.now(IST).format(DateTimeFormatter.ofPattern("dd MMM, HH:mm"))).apply()

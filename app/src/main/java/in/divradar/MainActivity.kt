@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -32,12 +33,13 @@ class MainActivity : ComponentActivity() {
     @Composable fun App() {
         val p = prefs(this)
         var picks by remember { mutableStateOf(load(this)) }
-        var tab by remember { mutableIntStateOf(0) }
+        var tab by rememberSaveable { mutableIntStateOf(0) }
         var busy by remember { mutableStateOf(false) }
         var msg by remember { mutableStateOf("") }
         var watch by remember { mutableStateOf(p.getStringSet("watch", emptySet())!!.toSet()) }
         var min by remember { mutableFloatStateOf(p.getInt("min", 10).toFloat()) }
-        var invest by remember { mutableStateOf("100000") }
+        var invest by rememberSaveable { mutableStateOf("100000") }
+        val listStates = remember { List(3) { LazyListState() } }
         fun refresh() {
             busy = true; msg = ""
             thread {
@@ -70,7 +72,8 @@ class MainActivity : ComponentActivity() {
                         if (tab == 2) OutlinedTextField(invest, { invest = it.filter(Char::isDigit).take(10) }, label = { Text("Amount per stock (₹)") })
                         val list = if (tab == 1) picks.filter { it.symbol in watch } else picks
                         if (list.isEmpty()) Text(if (tab == 1) "Star a pick to watch it." else "No picks yet. Tap Scan now.", Modifier.padding(top = 24.dp))
-                        LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(vertical = 12.dp)) {
+                        key(tab) {
+                        LazyColumn(state = listStates[tab], verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(vertical = 12.dp)) {
                             items(list, key = { it.symbol }) { s -> Card(Modifier.fillMaxWidth()) { Column(Modifier.padding(16.dp)) {
                                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                                     Text(s.symbol, style = MaterialTheme.typography.titleLarge)
@@ -90,6 +93,7 @@ class MainActivity : ComponentActivity() {
                                     TextButton({ share(this@MainActivity, s.text()) }) { Text("Share") }
                                 }
                             } } }
+                        }
                         }
                     }
                 }
