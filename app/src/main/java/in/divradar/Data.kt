@@ -53,6 +53,7 @@ object Net {
 /** Minimal MCP streamable-HTTP client. */
 class Mcp(private val url: String) {
     private var session: String? = null
+    private var ready = false
     private fun send(method: String, params: JSONObject, id: Int?): String {
         val msg = JSONObject().put("jsonrpc", "2.0").put("method", method).put("params", params)
         id?.let { msg.put("id", it) }
@@ -64,12 +65,22 @@ class Mcp(private val url: String) {
         else text.lineSequence().filter { it.startsWith("data:") }.map { it.drop(5).trim() }
             .lastOrNull { it.contains("\"result\"") || it.contains("\"error\"") } ?: ""
     }
-    fun call(tool: String): String {
+    @Synchronized private fun init() {
+        if (ready) return
         send("initialize", JSONObject().put("protocolVersion", "2025-03-26").put("capabilities", JSONObject())
             .put("clientInfo", JSONObject().put("name", "DivRadar").put("version", "1.0")), 1)
         send("notifications/initialized", JSONObject(), null)
-        val r = JSONObject(send("tools/call", JSONObject().put("name", tool).put("arguments", JSONObject()), 2))
-        return r.getJSONObject("result").getJSONArray("content").getJSONObject(0).getString("text")
+        ready = true
+    }
+    fun call(tool: String, args: JSONObject = JSONObject()): String {
+        init()
+        val msg = send("tools/call", JSONObject().put("name", tool).put("arguments", args), 2)
+        val r = JSONObject(msg)
+        val result = r.optJSONObject("result")
+            ?: error(r.optJSONObject("error")?.optString("message")?.take(200) ?: "MCP request failed")
+        val text = result.optJSONArray("content")?.optJSONObject(0)?.optString("text") ?: ""
+        if (result.optBoolean("isError")) error("Market data error: ${text.take(160)}")
+        return text
     }
 }
 
@@ -97,10 +108,34 @@ fun news(name: String): Pair<Int, List<String>> {
     return score to lines
 }
 
+private const val MCP_URL = "https://mcp.nseindia.in/cmmkt/mcp"
+private val quotePrefixes = (('0'..'9') + ('A'..'Z')).map { it.toString() }
+
+/** cm_get_equity_stocks requires limit + symbolFilter and returns at most 500 rows, so cover A-Z and digits. */
+fun marketQuotes(): Map<String, JSONObject> {
+    val market = java.util.concurrent.ConcurrentHashMap<String, JSONObject>()
+    val chunks = quotePrefixes.chunked((quotePrefixes.size + 5) / 6)
+    val pool = java.util.concurrent.Executors.newFixedThreadPool(chunks.size)
+    try {
+        val jobs = chunks.map { chunk ->
+            pool.submit {
+                val mcp = Mcp(MCP_URL)
+                chunk.forEach { p ->
+                    val raw = mcp.call("cm_get_equity_stocks",
+                        JSONObject().put("limit", 500).put("symbolFilter", p))
+                    quotes(org.json.JSONTokener(raw).nextValue(), market)
+                }
+            }
+        }
+        jobs.forEach { it.get() }
+    } finally {
+        pool.shutdownNow()
+    }
+    return market
+}
+
 fun scan(c: Context): List<Pick> {
-    val market = mutableMapOf<String, JSONObject>()
-    val raw = Mcp("https://mcp.nseindia.in/cmmkt/mcp").call("cm_get_equity_stocks")
-    quotes(org.json.JSONTokener(raw).nextValue(), market)
+    val market = marketQuotes()
     if (market.isEmpty()) error("No stock prices received")
 
     val today = LocalDate.now(IST)

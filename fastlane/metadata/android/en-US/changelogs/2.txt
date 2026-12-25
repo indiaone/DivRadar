@@ -1,0 +1,5 @@
+Fixed the first-run scan failure:
+- Pass required limit and symbolFilter values to the NSE MCP stock-quotes tool
+- Fetch all equity quotes across symbol prefixes (A-Z and 0-9) with a small worker pool
+- Show the actual market-data error message if the service reports an error
+- Verified full scan returns dividend picks again

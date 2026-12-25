@@ -13,7 +13,7 @@ val signingProps = Properties().apply {
 android {
     namespace = "in.divradar"
     compileSdk = 35
-    defaultConfig { applicationId = "in.divradar"; minSdk = 26; targetSdk = 35; versionCode = 1; versionName = "1.0" }
+    defaultConfig { applicationId = "in.divradar"; minSdk = 26; targetSdk = 35; versionCode = 2; versionName = "1.0.1" }
     buildFeatures { compose = true }
     signingConfigs {
         if (signingProps.isNotEmpty()) create("release") {
