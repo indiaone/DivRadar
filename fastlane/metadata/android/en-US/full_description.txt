@@ -1,0 +1,21 @@
+DivRadar scans Indian equity dividend announcements and stock prices to highlight high dividend-yield opportunities in one simple list.
+
+Features:
+• Dividend yield radar: lists stocks with upcoming or recent dividends, showing price, dividends per share, yield, and 52-week range
+• Minimum yield filter: set your own yield threshold from 3% to 20%
+• Income calculator: estimate annual dividend income for an amount you enter
+• Watchlist: star stocks to follow them in a dedicated tab
+• News alerts: keyword-based headlines that highlight positive or negative news and flag unusual yields or special dividends
+• Background checks: weekday scans with notifications for new opportunities, even when the app is closed
+• Share picks: send a list or individual picks to WhatsApp or any app
+
+Data sources:
+• Prices: NSE market data (cmmkt MCP)
+• Dividends: NSE corporate actions
+• News: Google News RSS
+
+Notes:
+• News tags are simple keyword matches, not real analysis
+• The bhavcopy MCP is not used yet
+• Requires an internet connection; no account needed
+• DivRadar is not investment advice. Verify all data with official sources before making decisions.

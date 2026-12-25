@@ -1,0 +1,6 @@
+First public release:
+- Dividend yield radar for Indian stocks using NSE prices and corporate actions
+- Watchlist, minimum yield filter, and income calculator
+- Keyword-based Google News headlines with positive/negative tags
+- Weekday background scans with notifications
+- Share picks to WhatsApp or any app
