@@ -1,12 +1,19 @@
 # F-Droid submission
 
-Status: **prepared, not yet submitted** (needs a GitLab account to open the merge
-request at https://gitlab.com/fdroid/fdroiddata).
+Status: **submitted for review** in merge request
+[!64162](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/64162)
+(branch `in.divradar` in https://gitlab.com/indiaone1/fdroiddata).
+
+Note: F-Droid's inclusion policy normally requires six months of public
+maintenance unless an exception applies. DivRadar was first published on
+2026-12-25, so maintainers may defer review until then.
 
 The app-side listing assets (title, short/full description, changelog, icon)
 are in `fastlane/metadata/android/en-US/`.
 
 To submit:
+
+For future updates, use the existing branch/fork:
 
 1. Fork https://gitlab.com/fdroid/fdroiddata on GitLab.
 2. Copy `fdroid/metadata/in.divradar.yml` to `metadata/in.divradar.yml` in the fork
