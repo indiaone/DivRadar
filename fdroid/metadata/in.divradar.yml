@@ -1,0 +1,25 @@
+Categories:
+  - Market & Price
+License: MIT
+AuthorName: Srikanth Garlapati
+SourceCode: https://github.com/indiaone/DivRadar
+IssueTracker: https://github.com/indiaone/DivRadar/issues
+Changelog: https://github.com/indiaone/DivRadar/releases
+
+AutoName: DivRadar
+
+RepoType: git
+Repo: https://github.com/indiaone/DivRadar.git
+
+Builds:
+  - versionName: '1.0'
+    versionCode: 1
+    commit: 9a57984ec75122835095dbe6c120534e82002701
+    subdir: app
+    gradle:
+      - yes
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags
+CurrentVersion: '1.0'
+CurrentVersionCode: 1
