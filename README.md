@@ -11,11 +11,12 @@ News RSS; verify everything with official sources before making decisions.
 
 - **GitHub Releases:** https://github.com/indiaone/DivRadar/releases/latest
   — download `DivRadar-1.0.2.apk` and open it on an Android 8.0+ device.
-- **F-Droid:** submitted for review in merge request
-  [!64162](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/64162).
-  DivRadar is not yet available in the official F-Droid repository; F-Droid
-  must review, build, and sign it first. Note that F-Droid's inclusion policy
-  normally asks for six months of public maintenance, so this may wait.
+- **F-Droid:** not yet available. F-Droid submission is deferred until at
+  least **June 2027** because F-Droid's inclusion policy requires six months
+  of public maintenance. The initial submission
+  [!64162](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/64162) was
+  closed for this reason and the submission branch was removed. The metadata
+  is kept in `fdroid/` for resubmission after the maintenance period.
 
 Release APK signing certificate SHA-256:
 `7D:D3:A5:CE:59:70:95:84:A5:6B:DF:5A:C2:E0:C5:97:20:23:79:98:84:74:05:42:2A:E4:7A:15:52:49:CF:CF`

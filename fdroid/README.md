@@ -1,31 +1,31 @@
 # F-Droid submission
 
-Status: **submitted for review** in merge request
-[!64162](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/64162)
-(branch `in.divradar` in https://gitlab.com/indiaone1/fdroiddata).
+Status: **deferred until at least June 2027** (not submitted).
 
-Note: F-Droid's inclusion policy normally requires six months of public
-maintenance unless an exception applies. DivRadar was first published on
-2026-12-25, so maintainers may defer review until then.
+The initial merge request
+[!64162](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/64162) was
+closed because DivRadar was first published on 2026-12-25 and does not yet
+meet F-Droid's requirement of six months of public maintenance. The submission
+branch `in.divradar` in https://gitlab.com/indiaone1/fdroiddata was deleted.
 
-The app-side listing assets (title, short/full description, changelog, icon)
-are in `fastlane/metadata/android/en-US/`.
+DivRadar is **not available on F-Droid**. Do not resubmit before **2027-06-25**.
 
-To submit:
+The metadata and listing assets are kept ready for resubmission:
+- `fdroid/metadata/in.divradar.yml` — F-Droid build recipe
+- `fastlane/metadata/android/en-US/` — title, descriptions, changelogs, icon
 
-For future updates, use the existing branch/fork:
+To resubmit after the maintenance period:
 
-1. Fork https://gitlab.com/fdroid/fdroiddata on GitLab.
-2. Copy `fdroid/metadata/in.divradar.yml` to `metadata/in.divradar.yml` in the fork
-   (on a new branch, not `master`).
-3. Push the branch and open a merge request against `fdroid/fdroiddata`.
-   Use the merge request template and mention that you are the upstream author.
-4. Wait for F-Droid review and CI. F-Droid builds and signs its own APK from the
-   latest release tag; the GitHub release APK is separate.
+1. Check that the tagged release and build recipe are current.
+2. Fork https://gitlab.com/fdroid/fdroiddata on GitLab.
+3. Copy `fdroid/metadata/in.divradar.yml` to `metadata/in.divradar.yml` in the
+   fork on a new branch, not `master`.
+4. Push the branch and open a merge request against `fdroid/fdroiddata` using
+   the merge request template, noting the original author and the six-month
+   maintenance history.
 
-Alternatively, if you only want to request packaging, open an RFP issue at
-https://gitlab.com/fdroid/rfp/-/issues using the issue template and link
-https://github.com/indiaone/DivRadar.
+F-Droid builds and signs its own APK from the source tag; the GitHub release
+APK is separate.
 
 Notes for reviewers:
 - All dependencies are free/open-source (AndroidX, Jetpack Compose, WorkManager, Kotlin).
