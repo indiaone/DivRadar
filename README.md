@@ -10,7 +10,7 @@ News RSS; verify everything with official sources before making decisions.
 ## Download
 
 - **GitHub Releases:** https://github.com/indiaone/DivRadar/releases/latest
-  — download `DivRadar-1.0.2.apk` and open it on an Android 8.0+ device.
+  — download `DivRadar-1.0.3.apk` and open it on an Android 8.0+ device.
 - **F-Droid:** not yet available. F-Droid submission is deferred until at
   least **June 2027** because F-Droid's inclusion policy requires six months
   of public maintenance. The initial submission

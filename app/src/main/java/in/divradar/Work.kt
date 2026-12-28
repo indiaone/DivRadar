@@ -43,7 +43,9 @@ fun notify(c: Context, list: List<Pick>) {
     val nm = c.getSystemService(NotificationManager::class.java)
     nm.createNotificationChannel(NotificationChannel("picks", "Stock alerts", NotificationManager.IMPORTANCE_DEFAULT))
     val body = list.take(6).joinToString("\n") { "${it.symbol} ${"%.1f".format(it.yld)}% · ${it.verdict}" }
-    val tap = PendingIntent.getActivity(c, 0, Intent(c, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
+    val open = Intent(c, MainActivity::class.java)
+        .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+    val tap = PendingIntent.getActivity(c, 0, open, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
     runCatching {
         nm.notify(1, NotificationCompat.Builder(c, "picks").setSmallIcon(R.drawable.fg)
             .setContentTitle("DivRadar: ${list.size} new alert(s)").setContentText(body)

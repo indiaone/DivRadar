@@ -1,6 +1,7 @@
 package `in`.divradar
 
 import android.content.Context
+import android.text.Html
 import org.json.*
 import java.net.*
 import java.time.*
@@ -100,7 +101,7 @@ fun news(name: String): Pair<Int, List<String>> {
     val xml = Net.open("https://news.google.com/rss/search?q=$q&hl=en-IN&gl=IN&ceid=IN:en").first
     var score = 0
     val lines = Regex("<item>.*?<title>(.*?)</title>", RegexOption.DOT_MATCHES_ALL).findAll(xml).take(5).map { m ->
-        val t = m.groupValues[1].replace("&amp;", "&").replace("&#39;", "'").replace("&quot;", "\"")
+        val t = Html.fromHtml(m.groupValues[1], Html.FROM_HTML_MODE_LEGACY).toString().trim()
         val s = good.count { t.lowercase().contains(it) } - bad.count { t.lowercase().contains(it) }
         score += s
         (if (s > 0) "▲ " else if (s < 0) "▼ " else "• ") + t
@@ -121,13 +122,25 @@ fun marketQuotes(): Map<String, JSONObject> {
             pool.submit {
                 val mcp = Mcp(MCP_URL)
                 chunk.forEach { p ->
-                    val raw = mcp.call("cm_get_equity_stocks",
-                        JSONObject().put("limit", 500).put("symbolFilter", p))
-                    quotes(org.json.JSONTokener(raw).nextValue(), market)
+                    var failure: Throwable? = null
+                    for (attempt in 1..3) {
+                        try {
+                            val raw = mcp.call("cm_get_equity_stocks",
+                                JSONObject().put("limit", 500).put("symbolFilter", p))
+                            quotes(org.json.JSONTokener(raw).nextValue(), market)
+                            failure = null
+                            break
+                        } catch (e: Exception) {
+                            failure = e
+                            if (attempt < 3) runCatching { Thread.sleep(300L * attempt) }
+                        }
+                    }
+                    failure?.let { throw it }
                 }
             }
         }
-        jobs.forEach { it.get() }
+        try { jobs.forEach { it.get() } }
+        catch (e: java.util.concurrent.ExecutionException) { throw e.cause ?: e }
     } finally {
         pool.shutdownNow()
     }
@@ -140,9 +153,22 @@ fun scan(c: Context): List<Pick> {
 
     val today = LocalDate.now(IST)
     val f = DateTimeFormatter.ofPattern("dd-MM-yyyy")
-    Net.open("https://www.nseindia.com/companies-listing/corporate-filings-actions")
-    val actions = JSONArray(Net.open("https://www.nseindia.com/api/corporates-corporateActions?index=equities" +
-        "&from_date=${today.minusDays(365).format(f)}&to_date=${today.plusDays(90).format(f)}").first)
+    var actionsRaw: String? = null
+    var actionsFailure: Throwable? = null
+    for (attempt in 1..3) {
+        try {
+            Net.open("https://www.nseindia.com/companies-listing/corporate-filings-actions")
+            actionsRaw = Net.open("https://www.nseindia.com/api/corporates-corporateActions?index=equities" +
+                "&from_date=${today.minusDays(365).format(f)}&to_date=${today.plusDays(90).format(f)}").first
+            actionsFailure = null
+            break
+        } catch (e: Exception) {
+            actionsFailure = e
+            if (attempt < 3) runCatching { Thread.sleep(300L * attempt) }
+        }
+    }
+    actionsFailure?.let { throw it }
+    val actions = JSONArray(actionsRaw ?: "[]")
     val exFmt = DateTimeFormatter.ofPattern("dd-MMM-yyyy", Locale.ENGLISH)
     val amount = Regex("""\bR[se]\.?\s*-?\s*(\d+(?:\.\d+)?)""", RegexOption.IGNORE_CASE)
     val rows = (0 until actions.length()).map { actions.getJSONObject(it) }
@@ -154,12 +180,13 @@ fun scan(c: Context): List<Pick> {
     val base = rows.mapNotNull { (sym, list) ->
         val q = market[sym] ?: return@mapNotNull null
         val price = q.optDouble("lastTradedPrice", 0.0)
-        var dps = 0.0; var next = ""; var special = false
+        var dps = 0.0; var next = ""; var nextDate: LocalDate? = null; var special = false
         list.forEach { a ->
             val ex = runCatching { LocalDate.parse(a.optString("exDate"), exFmt) }.getOrNull() ?: return@forEach
             val subject = a.optString("subject")
-            if (ex.isAfter(today)) next = a.optString("exDate")
-            else {
+            if (ex.isAfter(today)) {
+                if (nextDate == null || ex.isBefore(nextDate)) { nextDate = ex; next = a.optString("exDate") }
+            } else {
                 dps += amount.findAll(subject).sumOf { it.groupValues[1].toDouble() }
                 if (subject.contains("special", true)) special = true
             }

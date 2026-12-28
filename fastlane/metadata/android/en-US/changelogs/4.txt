@@ -1,0 +1,8 @@
+Fixed remaining reliability and navigation bugs:
+- Scans continue across rotation and finish updating the new screen
+- Background scan results refresh in the app automatically, even when returning from a notification
+- Back from Watch, Income, or Settings returns to Picks instead of exiting
+- Notification taps reuse the running app screen instead of opening stale copies
+- Income amount is remembered across app restarts
+- First launch shows "Not scanned yet" instead of "never IST"
+- Retry transient NSE quote and dividend-action failures, show the nearest upcoming ex-date, and decode news headline entities

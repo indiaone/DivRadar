@@ -13,7 +13,7 @@ val signingProps = Properties().apply {
 android {
     namespace = "in.divradar"
     compileSdk = 35
-    defaultConfig { applicationId = "in.divradar"; minSdk = 26; targetSdk = 35; versionCode = 3; versionName = "1.0.2" }
+    defaultConfig { applicationId = "in.divradar"; minSdk = 26; targetSdk = 35; versionCode = 4; versionName = "1.0.3" }
     buildFeatures { compose = true }
     signingConfigs {
         if (signingProps.isNotEmpty()) create("release") {
@@ -38,4 +38,6 @@ dependencies {
     implementation("androidx.activity:activity-compose:1.9.3")
     implementation("androidx.work:work-runtime-ktx:2.10.0")
     implementation("androidx.core:core-ktx:1.15.0")
+    implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.8.7")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
 }
