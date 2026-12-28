@@ -12,14 +12,14 @@ RepoType: git
 Repo: https://github.com/indiaone/DivRadar.git
 
 Builds:
-  - versionName: 1.0.2
-    versionCode: 3
-    commit: b5b7efe5a0b256ab1af103bd9756765527cd6640
+  - versionName: 1.0.3
+    versionCode: 4
+    commit: 71638989867caebc67c7615c57051b2b4cdf4eca
     subdir: app
     gradle:
       - yes
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags
-CurrentVersion: 1.0.2
-CurrentVersionCode: 3
+CurrentVersion: 1.0.3
+CurrentVersionCode: 4
